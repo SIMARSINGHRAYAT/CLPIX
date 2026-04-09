@@ -112,15 +112,19 @@ HTML_TEMPLATE = r"""
   }
   .paste-hint-icon{font-size:2.4rem;margin-bottom:8px;display:block;opacity:.45}
 
-  .browse-label{
-    display:inline-block;margin-top:14px;padding:9px 22px;
-    background:transparent;border:1px solid var(--border);
-    border-radius:var(--radius);color:var(--text-dim);
-    font-family:var(--font);font-size:.88rem;cursor:pointer;
-    transition:border-color .2s,color .2s,background .2s;
+  /* ── feature badges ────────────────────── */
+  .features{
+    display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+    margin-top:10px;
   }
-  .browse-label:hover{border-color:var(--accent);color:var(--text);background:var(--accent-dim)}
-  #fileInput{display:none}
+  .features span{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--surface2);border:1px solid var(--border);
+    padding:4px 12px;border-radius:20px;
+    font-size:.78rem;color:var(--text-dim);
+    letter-spacing:.02em;
+  }
+  .features span::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--success)}
 
   /* ── image meta ────────────────────────── */
   .meta-bar{
@@ -242,7 +246,14 @@ HTML_TEMPLATE = r"""
 
 <div class="header">
   <h1>CLPIX</h1>
-  <p>Press <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste &nbsp;|&nbsp; drag &amp; drop &nbsp;|&nbsp; browse files</p>
+  <p>Press <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste your screenshot</p>
+  <div class="features">
+    <span>Secure</span>
+    <span>Lossless PNG</span>
+    <span>Full Resolution</span>
+    <span>100% Client-Side</span>
+    <span>No Upload</span>
+  </div>
 </div>
 
 <div class="card">
@@ -252,8 +263,6 @@ HTML_TEMPLATE = r"""
       <span class="paste-hint-icon">&#128247;</span>
       <span id="pasteHint">Press <strong>Ctrl&nbsp;+&nbsp;V</strong> to paste your screenshot</span>
     </div>
-    <label class="browse-label" for="fileInput">&#128193; Browse Files</label>
-    <input type="file" id="fileInput" accept="image/*">
   </div>
 
   <!-- image metadata -->
@@ -305,7 +314,6 @@ HTML_TEMPLATE = r"""
   const emptyHistory  = document.getElementById('emptyHistory');
   const clearHistBtn  = document.getElementById('clearHistoryBtn');
   const dragOverlay   = document.getElementById('dragOverlay');
-  const fileInput     = document.getElementById('fileInput');
 
   let currentBlob = null;
   let originalW = 0, originalH = 0;
@@ -392,15 +400,6 @@ HTML_TEMPLATE = r"""
     renderImage(blob);
   });
 
-  /* ── file input handler ────────────────── */
-  fileInput.addEventListener('change', function(){
-    if(!fileInput.files || !fileInput.files.length) return;
-    const f = fileInput.files[0];
-    if(!f.type.startsWith('image/')){showToast('Selected file is not an image.','warn');return;}
-    renderImage(f);
-    fileInput.value = '';
-  });
-
   /* ── drag & drop handler ───────────────── */
   let dragCounter = 0;
   document.addEventListener('dragenter',function(e){
@@ -453,8 +452,7 @@ HTML_TEMPLATE = r"""
     originalW = 0; originalH = 0;
     pasteArea.classList.remove('has-image');
     pasteArea.innerHTML = '<div><span class="paste-hint-icon">&#128247;</span>'
-      +'<span id="pasteHint">Press <strong>Ctrl&nbsp;+&nbsp;V</strong> to paste your screenshot</span></div>'
-      +'<label class="browse-label" for="fileInput">&#128193; Browse Files</label>';
+      +'<span id="pasteHint">Press <strong>Ctrl&nbsp;+&nbsp;V</strong> to paste your screenshot</span></div>';
     downloadBtn.disabled = true;
     copyBtn.disabled = true;
     filenameIn.value = '';
@@ -511,13 +509,6 @@ HTML_TEMPLATE = r"""
   });
   document.addEventListener('keyup',function(){pasteArea.classList.remove('active');});
 
-  /* ── click paste area to browse ────────── */
-  pasteArea.addEventListener('click',function(e){
-    if(e.target.closest('.browse-label')) return;
-    if(!pasteArea.classList.contains('has-image')){
-      fileInput.click();
-    }
-  });
 })();
 </script>
 </body>
