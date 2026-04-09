@@ -250,7 +250,7 @@ HTML_TEMPLATE = r"""
   <div class="features">
     <span>Secure</span>
     <span>Lossless PNG</span>
-    <span>Full Resolution</span>
+    <span>4K Quality</span>
     <span>100% Client-Side</span>
     <span>No Upload</span>
   </div>
@@ -293,7 +293,7 @@ HTML_TEMPLATE = r"""
   </div>
 </div>
 
-<p class="footer">PNG &bull; Lossless &bull; Full original resolution &bull; 100 % client-side</p>
+<p class="footer">PNG &bull; Lossless &bull; 4K Quality &bull; 100 % client-side</p>
 
 <!-- ──────────────────────────────────────── -->
 <script>
@@ -340,7 +340,11 @@ HTML_TEMPLATE = r"""
     if(type==='ok'){setTimeout(()=>{if(toast.textContent===msg) toast.textContent='';},3000);}
   }
 
-  /* ── render preview (full-resolution) ──── */
+  /* ── 4K target ─────────────────────────── */
+  const TARGET_4K_W = 3840;
+  const TARGET_4K_H = 2160;
+
+  /* ── render preview (4K-upscaled download) ── */
   function renderImage(blob){
     currentBlob = blob;
     const url = URL.createObjectURL(blob);
@@ -349,13 +353,26 @@ HTML_TEMPLATE = r"""
       originalW = img.naturalWidth;
       originalH = img.naturalHeight;
 
-      /* Full-resolution lossless PNG via off-screen canvas */
+      /* Compute output size: upscale to 4K if smaller, keep original if already >= 4K */
+      let outW = originalW, outH = originalH;
+      if(originalW < TARGET_4K_W || originalH < TARGET_4K_H){
+        const scaleW = TARGET_4K_W / originalW;
+        const scaleH = TARGET_4K_H / originalH;
+        const scale  = Math.max(scaleW, scaleH);
+        if(scale > 1){
+          outW = Math.round(originalW * scale);
+          outH = Math.round(originalH * scale);
+        }
+      }
+
+      /* Lossless PNG at 4K (or original if larger) via off-screen canvas */
       const c = document.createElement('canvas');
-      c.width = originalW;
-      c.height = originalH;
+      c.width = outW;
+      c.height = outH;
       const ctx = c.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, 0, 0, originalW, originalH);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, outW, outH);
       c.toBlob(function(pngBlob){
         currentBlob = pngBlob;
 
@@ -368,16 +385,22 @@ HTML_TEMPLATE = r"""
         pasteArea.appendChild(preview);
 
         /* meta */
-        metaDims.textContent = originalW + ' \u00d7 ' + originalH + ' px';
+        const label = (outW !== originalW || outH !== originalH)
+          ? originalW + ' \u00d7 ' + originalH + ' \u2192 ' + outW + ' \u00d7 ' + outH + ' (4K)'
+          : outW + ' \u00d7 ' + outH + ' px';
+        metaDims.textContent = label;
         metaSize.textContent = fmtBytes(pngBlob.size);
         metaBar.style.display = 'flex';
 
         downloadBtn.disabled = false;
         copyBtn.disabled = false;
-        showToast('Screenshot ready \u2014 ' + originalW + '\u00d7' + originalH + ' full resolution','ok');
+        const msg = (outW !== originalW || outH !== originalH)
+          ? 'Screenshot ready \u2014 upscaled to ' + outW + '\u00d7' + outH + ' (4K)'
+          : 'Screenshot ready \u2014 ' + outW + '\u00d7' + outH + ' full resolution';
+        showToast(msg,'ok');
 
         /* add to session history */
-        addHistory(pngBlob, url, originalW, originalH);
+        addHistory(pngBlob, url, outW, outH);
       },'image/png');
     };
     img.onerror = function(){
