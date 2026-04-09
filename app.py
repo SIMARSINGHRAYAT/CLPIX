@@ -38,19 +38,19 @@ HTML_TEMPLATE = r"""
 
   /* ── base ──────────────────────────────── */
   :root{
-    --bg:#0a0a0f;
-    --surface:#14141f;
-    --surface2:#1c1c2b;
-    --border:#2a2a3d;
-    --border-hi:#6c63ff;
-    --accent:#6c63ff;
-    --accent-hover:#7f78ff;
-    --accent-dim:rgba(108,99,255,.15);
+    --bg:#000000;
+    --surface:#000000;
+    --surface2:#0a0a0a;
+    --border:#222222;
+    --border-hi:#ffffff;
+    --accent:#ffffff;
+    --accent-hover:#cccccc;
+    --accent-dim:rgba(255,255,255,.08);
     --danger:#ff4757;
     --success:#2ed573;
-    --text:#e8e8f0;
-    --text-dim:#7a7a95;
-    --text-muted:#4e4e6a;
+    --text:#ffffff;
+    --text-dim:#aaaaaa;
+    --text-muted:#666666;
     --radius:10px;
     --font:'Comic Sans MS','Comic Sans',cursive;
   }
@@ -70,8 +70,7 @@ HTML_TEMPLATE = r"""
   .header{text-align:center;margin-bottom:28px}
   .header h1{
     font-size:2rem;letter-spacing:-.02em;
-    background:linear-gradient(135deg,#6c63ff,#e040fb);
-    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    color:#ffffff;
     margin-bottom:4px;
   }
   .header p{color:var(--text-dim);font-size:.95rem}
@@ -89,14 +88,14 @@ HTML_TEMPLATE = r"""
     border:1px solid var(--border);
     border-radius:14px;
     padding:32px 36px;
-    box-shadow:0 8px 32px rgba(0,0,0,.45);
+    box-shadow:0 8px 32px rgba(0,0,0,.6);
   }
 
   /* ── paste area ────────────────────────── */
   .paste-area{
     width:100%;min-height:220px;
     border:2px dashed var(--border);border-radius:var(--radius);
-    display:flex;justify-content:center;align-items:center;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
     color:var(--text-muted);font-size:1.05rem;
     cursor:default;transition:border-color .25s,background .25s;
     text-align:center;padding:24px;position:relative;
@@ -109,9 +108,19 @@ HTML_TEMPLATE = r"""
   }
   .paste-area img{
     max-width:100%;height:auto;display:block;border-radius:8px;
-    image-rendering:auto;        /* let browser pick best quality */
+    image-rendering:auto;
   }
   .paste-hint-icon{font-size:2.4rem;margin-bottom:8px;display:block;opacity:.45}
+
+  .browse-label{
+    display:inline-block;margin-top:14px;padding:9px 22px;
+    background:transparent;border:1px solid var(--border);
+    border-radius:var(--radius);color:var(--text-dim);
+    font-family:var(--font);font-size:.88rem;cursor:pointer;
+    transition:border-color .2s,color .2s,background .2s;
+  }
+  .browse-label:hover{border-color:var(--accent);color:var(--text);background:var(--accent-dim)}
+  #fileInput{display:none}
 
   /* ── image meta ────────────────────────── */
   .meta-bar{
@@ -155,18 +164,18 @@ HTML_TEMPLATE = r"""
   .btn:active{transform:scale(.96)}
 
   .btn-download{
-    background:var(--accent);color:#fff;
-    box-shadow:0 4px 18px rgba(108,99,255,.35);
+    background:#ffffff;color:#000000;
+    box-shadow:0 4px 18px rgba(255,255,255,.15);
   }
-  .btn-download:hover:not(:disabled){background:var(--accent-hover)}
-  .btn-download:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+  .btn-download:hover:not(:disabled){background:#cccccc}
+  .btn-download:disabled{opacity:.25;cursor:not-allowed;box-shadow:none}
 
   .btn-copy{
     background:transparent;color:var(--accent);
     border:1px solid var(--accent);
   }
   .btn-copy:hover:not(:disabled){background:var(--accent-dim)}
-  .btn-copy:disabled{opacity:.3;cursor:not-allowed}
+  .btn-copy:disabled{opacity:.25;cursor:not-allowed}
 
   .btn-clear{background:var(--surface2);color:var(--text-dim);border:1px solid var(--border)}
   .btn-clear:hover{background:var(--border);color:var(--text)}
@@ -198,7 +207,7 @@ HTML_TEMPLATE = r"""
   }
   .history-grid .thumb .badge{
     position:absolute;bottom:4px;right:4px;
-    font-size:.65rem;background:rgba(0,0,0,.7);
+    font-size:.65rem;background:rgba(0,0,0,.85);
     color:var(--text-dim);padding:1px 6px;border-radius:4px;
   }
   .empty-history{
@@ -213,7 +222,7 @@ HTML_TEMPLATE = r"""
   /* ── drag-over overlay ─────────────────── */
   .drag-overlay{
     display:none;position:fixed;inset:0;z-index:100;
-    background:rgba(10,10,15,.85);
+    background:rgba(0,0,0,.92);
     justify-content:center;align-items:center;
     color:var(--accent);font-size:1.4rem;
     font-family:var(--font);
@@ -233,7 +242,7 @@ HTML_TEMPLATE = r"""
 
 <div class="header">
   <h1>CLPIX</h1>
-  <p>Press <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste &nbsp;|&nbsp; or drag &amp; drop an image file</p>
+  <p>Press <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste &nbsp;|&nbsp; drag &amp; drop &nbsp;|&nbsp; browse files</p>
 </div>
 
 <div class="card">
@@ -243,6 +252,8 @@ HTML_TEMPLATE = r"""
       <span class="paste-hint-icon">&#128247;</span>
       <span id="pasteHint">Press <strong>Ctrl&nbsp;+&nbsp;V</strong> to paste your screenshot</span>
     </div>
+    <label class="browse-label" for="fileInput">&#128193; Browse Files</label>
+    <input type="file" id="fileInput" accept="image/*">
   </div>
 
   <!-- image metadata -->
@@ -258,7 +269,7 @@ HTML_TEMPLATE = r"""
   <!-- controls -->
   <div class="controls">
     <input type="text" id="filename" placeholder="Filename (auto-generates timestamp if empty)" maxlength="200">
-    <button class="btn btn-download" id="downloadBtn" disabled>&#11015; Download</button>
+    <button class="btn btn-download" id="downloadBtn" disabled>&#11015; Download PNG</button>
     <button class="btn btn-copy" id="copyBtn" disabled>&#128203; Copy</button>
     <button class="btn btn-clear" id="clearBtn">&#10060; Clear</button>
   </div>
@@ -273,7 +284,7 @@ HTML_TEMPLATE = r"""
   </div>
 </div>
 
-<p class="footer">PNG &bull; Lossless &bull; Original resolution &bull; 100 % client-side</p>
+<p class="footer">PNG &bull; Lossless &bull; Full original resolution &bull; 100 % client-side</p>
 
 <!-- ──────────────────────────────────────── -->
 <script>
@@ -294,8 +305,10 @@ HTML_TEMPLATE = r"""
   const emptyHistory  = document.getElementById('emptyHistory');
   const clearHistBtn  = document.getElementById('clearHistoryBtn');
   const dragOverlay   = document.getElementById('dragOverlay');
+  const fileInput     = document.getElementById('fileInput');
 
   let currentBlob = null;
+  let originalW = 0, originalH = 0;
   let history = [];           /* {blob, url, w, h, ts} */
   const MAX_HISTORY = 20;
 
@@ -319,17 +332,22 @@ HTML_TEMPLATE = r"""
     if(type==='ok'){setTimeout(()=>{if(toast.textContent===msg) toast.textContent='';},3000);}
   }
 
-  /* ── render preview ────────────────────── */
+  /* ── render preview (full-resolution) ──── */
   function renderImage(blob){
     currentBlob = blob;
     const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = function(){
-      /* 1-to-1 PNG via canvas (lossless, handles BMP clipboard) */
+      originalW = img.naturalWidth;
+      originalH = img.naturalHeight;
+
+      /* Full-resolution lossless PNG via off-screen canvas */
       const c = document.createElement('canvas');
-      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.width = originalW;
+      c.height = originalH;
       const ctx = c.getContext('2d');
-      ctx.drawImage(img,0,0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, originalW, originalH);
       c.toBlob(function(pngBlob){
         currentBlob = pngBlob;
 
@@ -342,16 +360,16 @@ HTML_TEMPLATE = r"""
         pasteArea.appendChild(preview);
 
         /* meta */
-        metaDims.textContent = img.naturalWidth+' × '+img.naturalHeight+' px';
+        metaDims.textContent = originalW + ' \u00d7 ' + originalH + ' px';
         metaSize.textContent = fmtBytes(pngBlob.size);
         metaBar.style.display = 'flex';
 
         downloadBtn.disabled = false;
         copyBtn.disabled = false;
-        showToast('Screenshot ready!','ok');
+        showToast('Screenshot ready \u2014 ' + originalW + '\u00d7' + originalH + ' full resolution','ok');
 
         /* add to session history */
-        addHistory(pngBlob, url, img.naturalWidth, img.naturalHeight);
+        addHistory(pngBlob, url, originalW, originalH);
       },'image/png');
     };
     img.onerror = function(){
@@ -374,6 +392,15 @@ HTML_TEMPLATE = r"""
     renderImage(blob);
   });
 
+  /* ── file input handler ────────────────── */
+  fileInput.addEventListener('change', function(){
+    if(!fileInput.files || !fileInput.files.length) return;
+    const f = fileInput.files[0];
+    if(!f.type.startsWith('image/')){showToast('Selected file is not an image.','warn');return;}
+    renderImage(f);
+    fileInput.value = '';
+  });
+
   /* ── drag & drop handler ───────────────── */
   let dragCounter = 0;
   document.addEventListener('dragenter',function(e){
@@ -392,7 +419,7 @@ HTML_TEMPLATE = r"""
     renderImage(f);
   });
 
-  /* ── download ──────────────────────────── */
+  /* ── download (full resolution PNG) ────── */
   downloadBtn.addEventListener('click', function(){
     if(!currentBlob) return;
     let name = filenameIn.value.trim();
@@ -404,7 +431,7 @@ HTML_TEMPLATE = r"""
     document.body.appendChild(a);a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(a.href);
-    showToast('Downloaded: '+name,'ok');
+    showToast('Downloaded: ' + name + ' (' + originalW + '\u00d7' + originalH + ')','ok');
   });
 
   /* ── copy to clipboard ─────────────────── */
@@ -416,16 +443,18 @@ HTML_TEMPLATE = r"""
       ]);
       showToast('Copied to clipboard!','ok');
     }catch(err){
-      showToast('Copy failed — browser may not support ClipboardItem.','warn');
+      showToast('Copy failed \u2014 browser may not support ClipboardItem.','warn');
     }
   });
 
   /* ── clear ─────────────────────────────── */
   clearBtn.addEventListener('click', function(){
     currentBlob = null;
+    originalW = 0; originalH = 0;
     pasteArea.classList.remove('has-image');
     pasteArea.innerHTML = '<div><span class="paste-hint-icon">&#128247;</span>'
-      +'<span id="pasteHint">Press <strong>Ctrl&nbsp;+&nbsp;V</strong> to paste your screenshot</span></div>';
+      +'<span id="pasteHint">Press <strong>Ctrl&nbsp;+&nbsp;V</strong> to paste your screenshot</span></div>'
+      +'<label class="browse-label" for="fileInput">&#128193; Browse Files</label>';
     downloadBtn.disabled = true;
     copyBtn.disabled = true;
     filenameIn.value = '';
@@ -455,12 +484,12 @@ HTML_TEMPLATE = r"""
     history.slice().reverse().forEach(function(e,i){
       const div = document.createElement('div');
       div.className='thumb';
-      div.title = e.w+'×'+e.h+' — click to restore';
+      div.title = e.w+'\u00d7'+e.h+' \u2014 click to restore';
       const img = document.createElement('img');
       img.src = e.url;
       const badge = document.createElement('span');
       badge.className='badge';
-      badge.textContent = e.w+'×'+e.h;
+      badge.textContent = e.w+'\u00d7'+e.h;
       div.appendChild(img);
       div.appendChild(badge);
       div.addEventListener('click',function(){
@@ -481,6 +510,14 @@ HTML_TEMPLATE = r"""
     if((e.ctrlKey||e.metaKey)&&e.key==='v') pasteArea.classList.add('active');
   });
   document.addEventListener('keyup',function(){pasteArea.classList.remove('active');});
+
+  /* ── click paste area to browse ────────── */
+  pasteArea.addEventListener('click',function(e){
+    if(e.target.closest('.browse-label')) return;
+    if(!pasteArea.classList.contains('has-image')){
+      fileInput.click();
+    }
+  });
 })();
 </script>
 </body>
